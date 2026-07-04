@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Face Attendance System</title>
+  <meta name="description" content="Advanced face recognition attendance management dashboard">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="container">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-navbar">
+      <div class="dashboard-nav-content">
+        <div class="dashboard-brand" style="margin-right: 2rem;">
+          <a href="/">
+            <i class="fas fa-eye"></i>
+            face<span style="color: var(--teal);">::</span>attend
+          </a>
+        </div>
+        
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-toggle" style="background: rgba(59, 130, 246, 0.1); border: 1px solid var(--brand); color: var(--brand); font-size: 1.2rem; cursor: pointer; padding: 8px; border-radius: 6px; margin-left: auto;">
+          <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="dashboard-nav-links" id="navLinks">
+          <a href="/index" class="active">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+          </a>
+          <a href="/add">
+            <i class="fas fa-user-plus"></i> Add User
+          </a>
+          <a href="/start">
+            <i class="fas fa-camera"></i> Take Attendance
+          </a>
+          <a href="../static/Notebook.html">
+            <i class="fas fa-book"></i> Notebook
+          </a>
+          <a href="/">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Current Time Display -->
+    <div class="timer-display">
+      <i class="fas fa-clock"></i>
+      <span id="current-time">Loading...</span>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="badge"><i class="fas fa-tachometer-alt"></i> DASHBOARD</span>
+        <h1>Welcome to Your <strong>Attendance Control Center</strong></h1>
+        <p><i class="fas fa-check-circle" style="color: var(--teal);"></i> Manage users, track attendance, and monitor system performance from your centralized dashboard.</p>
+        <div class="hero-buttons">
+          <a href="/add" class="btn-primary"><i class="fas fa-user-plus"></i> Add New User</a>
+          <a href="/start" class="btn-outline"><i class="fas fa-camera"></i> Take Attendance</a>
+        </div>
+        <div style="margin-top: 32px; display: flex; gap: 32px; flex-wrap: wrap;">
+          <span><i class="fas fa-users" style="color: var(--teal);"></i> <strong>{{ totalreg }}</strong> Total Users</span>
+          <span><i class="fas fa-calendar-check" style="color: var(--teal);"></i> <strong>{{ l if l else 0 }}</strong> Today's Attendance</span>
+          <span><i class="fas fa-calendar-day" style="color: var(--teal);"></i> <strong>{{ datetoday2 }}</strong> Today's Date</span>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div style="text-align: center; padding: 40px;">
+          <i class="fas fa-chart-line" style="font-size: 8rem; color: var(--brand); opacity: 0.8;"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    {% if mess %}
+    <div class="alert-custom alert-error-custom">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ mess }}
+    </div>
+    {% endif %}
+
+    {% if message %}
+    <div class="alert-custom alert-success-custom">
+      <i class="fas fa-check-circle"></i>
+      {{ message }}
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats -->
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-number">{{ totalreg }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ l if l else 0 }}</div>
+        <div class="stat-label">Today's Attendance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ datetoday2 }}</div>
+        <div class="stat-label">Today's Date</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">System Uptime</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-user-plus"></i></div>
+        <h3>Add New User</h3>
+        <p>Register new users with face recognition capabilities for attendance tracking.</p>
+        <a href="/add" class="btn-dashboard btn-primary-dashboard">
+          <i class="fas fa-plus"></i> Add User
+        </a>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon"><i class="fas fa-camera"></i></div>
+        <h3>Take Attendance</h3>
+        <p>Start face recognition camera to automatically mark attendance for registered users.</p>
+        <a href="/start" class="btn-dashboard btn-success-dashboard">
+          <i class="fas fa-play"></i> Start Attendance
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    {% if l %}
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-clock"></i>
+          Recent Attendance Activity
+        </h2>
+        <a href="/start" class="btn-dashboard btn-success-dashboard">
+          <i class="fas fa-plus"></i> Add More
+        </a>
+      </div>
+      <div class="attendance-table">
+        <table>
+          <thead>
+            <tr>
+              <th>S No</th>
+              <th>Name</th>
+              <th>ID</th>
+              <th>Time</th>
+              <th>Late Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in range(l) %}
+            <tr>
+              <td>{{ i+1 }}</td>
+              <td>{{ names[i] }}</td>
+              <td>{{ rolls[i] }}</td>
+              <td>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <div style="font-weight: 600; color: var(--text-primary);">{{ times[i] }}</div>
+                  <div style="font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);">
+                    <i class="fas fa-clock"></i> {{ times[i] | time_diff_from_default }}
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if late_times[i] == 'Yes' %}
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="display: inline-block; background: #dc3545; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; line-height: 1.2; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);">LATE</span>
+                    <span style="font-size: 0.7rem; color:#dc3545; font-weight: 500;">
+                      <i class="fas fa-clock"></i> {{ times[i] | time_diff_from_default }}
+                    </span>
+                  </div>
+                {% else %}
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="display: inline-block; background: #10b981; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; line-height: 1.2; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);">ON TIME</span>
+                    <span style="font-size: 0.7rem; color: #10b981; font-weight: 500;">
+                      <i class="fas fa-check-circle"></i> {{ times[i] | time_diff_from_default }}
+                    </span>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-clock"></i>
+          Recent Attendance Activity
+        </h2>
+        <a href="/start" class="btn-dashboard btn-success-dashboard">
+          <i class="fas fa-camera"></i> Take Attendance
+        </a>
+      </div>
+      <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>No Attendance Records Yet</h3>
+        <p>Click "Take Attendance" to start recording today's attendance.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script>
+    // Store actual time globally - initialize from backend
+    let actualTime = '{{ default_attendance_time }}';
+    
+    // Update current time
+    function updateTime() {
+      const now = new Date();
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      };
+      const timeString = now.toLocaleString('en-US', options);
+      document.getElementById('current-time').textContent = timeString;
+    }
+    
+    // Update actual time setting
+    function updateActualTime() {
+      const timeInput = document.getElementById('actual-time').value;
+      
+      // Send to backend to update global configuration
+      fetch('/update-time', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          time: timeInput
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          actualTime = data.new_time;
+          document.getElementById('current-actual-time').textContent = actualTime;
+          
+          // Store in localStorage for persistence
+          localStorage.setItem('actualTime', actualTime);
+          
+          // Show success message
+          showNotification(data.message, 'success');
+        } else {
+          showNotification(data.message, 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error updating time:', error);
+        showNotification('Error updating time', 'error');
+      });
+    }
+    
+    // Default attendance time (must match app.py DEFAULT_ATTENDANCE_TIME)
+    const DEFAULT_TIME_STR = '10:00 AM';
+    const REFERENCE_MINUTES = 10 * 60; // 10:00 AM in minutes from midnight
+
+    // Returns string like "2h 15m from 10:00 AM", "30m before 10:00 AM", or "0m from 10:00 AM"
+    function calculateTimeDifference(checkInTime) {
+      try {
+        const t = String(checkInTime).trim();
+        const parts = t.split(' ');
+        const period = parts[1] || 'AM';
+        const [h, m] = (parts[0] || '0:0').split(':').map(n => parseInt(n, 10) || 0);
+
+        let checkInMinutes = h * 60 + m;
+        if (period.toUpperCase() === 'PM' && h !== 12) checkInMinutes += 12 * 60;
+        if (period.toUpperCase() === 'AM' && h === 12) checkInMinutes -= 12 * 60;
+
+        const diffMinutes = checkInMinutes - REFERENCE_MINUTES;
+
+        if (diffMinutes > 0) {
+          const hours = Math.floor(diffMinutes / 60);
+          const mins = diffMinutes % 60;
+          if (hours > 0) return hours + 'h ' + mins + 'm from ' + DEFAULT_TIME_STR;
+          return mins + 'm from ' + DEFAULT_TIME_STR;
+        }
+        if (diffMinutes === 0) return '0m from ' + DEFAULT_TIME_STR;
+        const absM = Math.abs(diffMinutes);
+        const hours = Math.floor(absM / 60);
+        const mins = absM % 60;
+        if (hours > 0) return hours + 'h ' + mins + 'm before ' + DEFAULT_TIME_STR;
+        return mins + 'm before ' + DEFAULT_TIME_STR;
+      } catch (e) {
+        return '0m from ' + DEFAULT_TIME_STR;
+      }
+    }
+    
+    // Show notification
+    function showNotification(message, type) {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `alert-custom alert-${type}-custom`;
+      notification.style.position = 'fixed';
+      notification.style.top = '20px';
+      notification.style.right = '20px';
+      notification.style.zIndex = '9999';
+      notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+      
+      document.body.appendChild(notification);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        document.body.removeChild(notification);
+      }, 3000);
+    }
+    
+    // Load saved actual time on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      // Initialize with backend time
+      actualTime = '{{ default_attendance_time }}';
+      document.getElementById('current-actual-time').textContent = actualTime;
+      
+      // Check for saved time in localStorage
+      const savedTime = localStorage.getItem('actualTime');
+      if (savedTime && savedTime !== actualTime) {
+        actualTime = savedTime;
+        document.getElementById('current-actual-time').textContent = actualTime;
+        
+        // Update time input to match
+        const [time, period] = savedTime.split(' ');
+        const [hours, minutes] = time.split(':');
+        let hour24 = parseInt(hours);
+        if (period === 'PM' && hour24 !== 12) hour24 += 12;
+        if (period === 'AM' && hour24 === 12) hour24 = 0;
+        
+        const timeString = `${hour24.toString().padStart(2, '0')}:${minutes}`;
+        document.getElementById('actual-time').value = timeString;
+      }
+    });
+    
+    // Update time immediately and then every second
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Webcam functionality
+    let webcamStream = null;
+    let recognitionInterval = null;
+    
+    function startWebcam() {
+      const video = document.getElementById('webcam');
+      const placeholder = document.getElementById('webcam-placeholder');
+      const status = document.getElementById('recognition-status');
+      
+      // Request camera access
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(function(stream) {
+          webcamStream = stream;
+          video.srcObject = stream;
+          video.style.display = 'block';
+          placeholder.style.display = 'none';
+          
+          // Update status
+          status.innerHTML = '<i class="fas fa-circle" style="color: var(--emerald); margin-right: 8px;"></i>Camera active - Ready for face recognition';
+          status.style.background = 'rgba(16, 185, 129, 0.1)';
+          status.style.color = 'var(--emerald)';
+          
+          // Start face recognition simulation
+          startFaceRecognition();
+        })
+        .catch(function(err) {
+          console.error('Error accessing webcam:', err);
+          status.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: var(--red); margin-right: 8px;"></i>Camera access denied';
+          status.style.background = 'rgba(239, 68, 68, 0.1)';
+          status.style.color = 'var(--red)';
+        });
+    }
+    
+    function stopWebcam() {
+      const video = document.getElementById('webcam');
+      const placeholder = document.getElementById('webcam-placeholder');
+      const status = document.getElementById('recognition-status');
+      
+      // Stop webcam stream
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+      }
+      
+      // Stop recognition
+      if (recognitionInterval) {
+        clearInterval(recognitionInterval);
+        recognitionInterval = null;
+      }
+      
+      // Update UI
+      video.style.display = 'none';
+      placeholder.style.display = 'flex';
+      status.innerHTML = '<i class="fas fa-circle" style="color: var(--gray); margin-right: 8px;"></i>Camera not started';
+      status.style.background = 'var(--bg-tertiary)';
+      status.style.color = 'var(--text-secondary)';
+    }
+    
+    function startFaceRecognition() {
+      // Simulate face recognition process
+      recognitionInterval = setInterval(function() {
+        // In a real implementation, this would use face detection API
+        // For now, we'll simulate recognition after a delay
+        simulateFaceRecognition();
+      }, 3000);
+    }
+    
+    function simulateFaceRecognition() {
+      const status = document.getElementById('recognition-status');
+      
+      // Show scanning status
+      status.innerHTML = '<i class="fas fa-spinner fa-spin" style="color: var(--blue); margin-right: 8px;"></i>Scanning for faces...';
+      status.style.background = 'rgba(59, 130, 246, 0.1)';
+      status.style.color = 'var(--blue)';
+      
+      // Simulate recognition after 2 seconds
+      setTimeout(function() {
+        // Simulate successful recognition
+        status.innerHTML = '<i class="fas fa-check-circle" style="color: var(--emerald); margin-right: 8px;"></i>Face recognized! Marking attendance...';
+        status.style.background = 'rgba(16, 185, 129, 0.1)';
+        status.style.color = 'var(--emerald)';
+        
+        // Redirect to attendance processing
+        setTimeout(function() {
+          window.location.href = '/start';
+        }, 1500);
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

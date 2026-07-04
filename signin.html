@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - Face Attendance System</title>
+  <meta name="description" content="Sign in to access your face recognition attendance system dashboard">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="auth-container">
+    <!-- Left Side - Text Content -->
+    <div class="auth-content">
+      <div class="auth-content-wrapper">
+        <div class="auth-logo">
+          <i class="fas fa-eye"></i>
+          <span>face<span style="color: var(--teal);">::</span>attend</span>
+        </div>
+        
+        <div class="auth-text">
+          <h1>Welcome Back to Your Attendance Dashboard</h1>
+          <p>Access your intelligent attendance management system and experience the power of AI-driven face recognition technology.</p>
+          
+          <div class="auth-features">
+            <div class="auth-feature">
+              <i class="fas fa-bolt"></i>
+              <div>
+                <h3>Lightning Fast</h3>
+                <p>Instant face recognition in under 2 seconds</p>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <i class="fas fa-globe"></i>
+              <div>
+                <h3>Remote Access</h3>
+                <p>Manage attendance from anywhere, anytime</p>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <i class="fas fa-mobile-alt"></i>
+              <div>
+                <h3>Mobile Ready</h3>
+                <p>Responsive design for all devices</p>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <i class="fas fa-chart-line"></i>
+              <div>
+                <h3>Smart Analytics</h3>
+                <p>Comprehensive attendance statistics and reporting tools</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Form -->
+    <div class="auth-form-side">
+      <div class="auth-form-wrapper">
+        <a class="auth-home" href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="auth-icon">
+              <i class="fas fa-right-to-bracket"></i>
+            </div>
+            <h1 class="auth-title">Sign In</h1>
+            <p class="auth-subtitle">Welcome back! Please enter your credentials</p>
+          </div>
+
+          {% if message %}
+          <div class="auth-message {{ message_type if message_type else 'error' }}">
+            <i class="fas fa-{{ 'exclamation-circle' if message_type == 'error' else 'check-circle' }}"></i>
+            {{ message }}
+          </div>
+          {% endif %}
+
+          <form action="/signin" method="GET" class="auth-form">
+            <div class="form-group">
+              <label for="username">
+                <i class="fas fa-user"></i> Username
+              </label>
+              <input type="text" name="user" id="username" required placeholder="Enter your username">
+            </div>
+
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock"></i> Password
+              </label>
+              <input type="password" name="password" id="password" required placeholder="Enter your password">
+            </div>
+
+            <button type="submit" class="btn-primary auth-submit">
+              <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            New user? 
+            <a href="/logon">Create Account</a>
+          </p>
+          
+          <p class="auth-switch">
+            Administrator? 
+            <a href="/admin-login">Admin Login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Add some interactive elements
+    document.addEventListener('DOMContentLoaded', function() {
+      // Focus on username field when page loads
+      document.getElementById('username').focus();
+    });
+  </script>
+</body>
+</html>

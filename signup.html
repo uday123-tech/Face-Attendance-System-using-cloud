@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - Face Attendance System</title>
+  <meta name="description" content="Create your account for the advanced face recognition attendance system">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="auth-container">
+    <!-- Left Side - Text Content -->
+    <div class="auth-content">
+      <div class="auth-content-wrapper">
+        <div class="auth-logo">
+          <i class="fas fa-eye"></i>
+          <span>face<span style="color: var(--teal);">::</span>attend</span>
+        </div>
+        
+        <div class="auth-text">
+          <h1>Join the Future of Attendance Management</h1>
+          <p>Experience next-generation face recognition technology that transforms how organizations track and manage attendance.</p>
+          
+          <div class="auth-features">
+            <div class="auth-feature">
+              <i class="fas fa-shield-alt"></i>
+              <div>
+                <h3>Secure Authentication</h3>
+                <p>Advanced biometric security with encrypted data storage</p>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <i class="fas fa-clock"></i>
+              <div>
+                <h3>Real-time Tracking</h3>
+                <p>Instant attendance marking with accurate timestamp records</p>
+              </div>
+            </div>
+            <div class="auth-feature">
+              <i class="fas fa-chart-line"></i>
+              <div>
+                <h3>Smart Analytics</h3>
+                <p>Comprehensive reports and insights for better management</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Form -->
+    <div class="auth-form-side">
+      <div class="auth-form-wrapper">
+        <a class="auth-home" href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
+
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="auth-icon">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Start your journey with intelligent attendance management</p>
+          </div>
+
+          {% if message %}
+          <div class="auth-message {{ message_type if message_type else 'error' }}">
+            <i class="fas fa-{{ 'exclamation-circle' if message_type == 'error' else 'check-circle' }}"></i>
+            {{ message }}
+          </div>
+          {% endif %}
+
+          <form action="/signup" method="GET" class="auth-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="username">
+                  <i class="fas fa-user"></i> Username
+                </label>
+                <input type="text" name="user" id="username" required placeholder="Choose a unique username">
+              </div>
+              <div class="form-group">
+                <label for="name1">
+                  <i class="fas fa-id-card"></i> Full Name
+                </label>
+                <input type="text" name="name" id="name1" required placeholder="Enter your full name">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope"></i> Email Address
+              </label>
+              <input type="email" name="email" id="email" required placeholder="your.email@example.com">
+            </div>
+
+            <div class="form-group">
+              <label for="mobile">
+                <i class="fas fa-phone"></i> Mobile Number
+              </label>
+              <input type="text" name="mobile" id="mobile" required placeholder="+1 (555) 123-4567">
+            </div>
+
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock"></i> Password
+              </label>
+              <input type="password" name="password" id="password" required placeholder="Create a strong password">
+            </div>
+
+            <button type="submit" class="btn-primary auth-submit">
+              <i class="fas fa-rocket"></i> Create Account
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            Already have an account? 
+            <a href="/login">Sign In</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

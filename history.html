@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance History - Face Attendance System</title>
+  <meta name="description" content="Historical attendance data and detailed reports">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <!-- Current Time Display -->
+  <div class="timer-display">
+    <i class="fas fa-clock"></i>
+    <span id="current-time">Loading...</span>
+  </div>
+
+  <div class="container">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-navbar">
+      <div class="dashboard-nav-content">
+        <div class="dashboard-brand" style="margin-right: 2rem;">
+          <a href="/">
+            <i class="fas fa-eye"></i>
+            face<span style="color: var(--teal);">::</span>attend
+          </a>
+        </div>
+        <button class="mobile-menu-toggle" aria-label="Toggle navigation menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="dashboard-nav-links" id="navLinks">
+          <a href="/admin">
+            <i class="fas fa-shield-alt"></i> Admin Dashboard
+          </a>
+          <a href="/analytics">
+            <i class="fas fa-chart-line"></i> Analytics
+          </a>
+          <a href="/history" class="active">
+            <i class="fas fa-history"></i> History
+          </a>
+          <a href="/users">
+            <i class="fas fa-users-cog"></i> Users
+          </a>
+          <a href="/">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- History Overview -->
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-number">{{ l if l else 0 }}</div>
+        <div class="stat-label">Today's Records</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ datetoday2 }}</div>
+        <div class="stat-label">Current Date</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">Active</div>
+        <div class="stat-label">System Status</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">Ready</div>
+        <div class="stat-label">Data Export</div>
+      </div>
+    </div>
+
+    <!-- Detailed Attendance History -->
+    {% if l > 0 %}
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-clipboard-list"></i>
+          Today's Attendance History
+        </h2>
+        <div style="display: flex; gap: 12px;">
+          <a href="/refresh" class="btn-dashboard btn-outline">
+            <i class="fas fa-sync"></i> Refresh
+          </a>
+        </div>
+      </div>
+
+      <!-- Filters Section -->
+      <div class="dashboard-section" style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border: 1px solid #cbd5e1; margin-bottom: 24px;">
+        <h3 style="color: #475569; margin-bottom: 16px;">
+          <i class="fas fa-filter"></i> Filters
+        </h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end;">
+          <div class="form-group-custom">
+            <label for="user-filter">
+              <i class="fas fa-user"></i> Filter by User
+            </label>
+            <select id="user-filter" class="form-control-custom" onchange="filterTable()">
+              <option value="">All Users</option>
+              {% for i in range(l) %}
+              <option value="{{ names[i] }}">{{ names[i] }} ({{ rolls[i] }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-group-custom">
+            <label for="date-filter">
+              <i class="fas fa-calendar"></i> Filter by Date
+            </label>
+            <input type="date" id="date-filter" class="form-control-custom" value="{{ datetoday2 }}" onchange="filterTable()">
+          </div>
+          
+          <div class="form-group-custom">
+            <label for="status-filter">
+              <i class="fas fa-clock"></i> Filter by Status
+            </label>
+            <select id="status-filter" class="form-control-custom" onchange="filterTable()">
+              <option value="">All Status</option>
+              <option value="on-time">On Time</option>
+              <option value="late">Late</option>
+            </select>
+          </div>
+          
+          <button type="button" class="btn-dashboard btn-outline" onclick="resetFilters()">
+            <i class="fas fa-times"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="attendance-table">
+        <table id="attendance-table">
+          <thead>
+            <tr>
+              <th>S No</th>
+              <th>Name</th>
+              <th>ID</th>
+              <th>Time</th>
+              <th>Late Status</th>
+              <th>Performance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in range(l) %}
+            <tr data-user="{{ names[i] }}" data-date="{{ datetoday2 }}" data-status="{{ 'late' if late_times[i] == 'Yes' else 'on-time' }}">
+              <td>{{ i+1 }}</td>
+              <td>{{ names[i] }}</td>
+              <td>{{ rolls[i] }}</td>
+              <td>{{ times[i] }}</td>
+              <td>
+                {% if late_times[i] == 'Yes' %}
+                  <span style="display: inline-block; background: #dc3545; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; line-height: 1.2; min-width: 72px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);">LATE</span>
+                  <span style="font-size: 0.75rem; color: #dc3545; font-weight: 500;">
+                    <i class="fas fa-clock"></i> {{ times[i] | time_diff_from_default }}
+                  </span>
+                {% else %}
+                  <span style="display: inline-block; background: #10b981; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; line-height: 1.2; min-width: 72px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.12);">ON TIME</span>
+                  <span style="font-size: 0.75rem; color: #10b981; font-weight: 500;">
+                    <i class="fas fa-clock"></i> {{ times[i] | time_diff_from_default }}
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if late_times[i] == 'Yes' %}
+                  <span style="color: #dc3545;">⚠️ Needs Improvement</span>
+                {% else %}
+                  <span style="color: #10b981;">✅ Excellent</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Filter Results Summary -->
+      <div id="filter-summary" style="margin-top: 16px; padding: 12px; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; border-radius: var(--r-md); display: none;">
+        <p style="color: #0369a1; margin: 0;">
+          <i class="fas fa-info-circle"></i> 
+          Showing <span id="filtered-count">0</span> of <span id="total-count">{{ l }}</span> records
+        </p>
+      </div>
+    </div>
+    {% else %}
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-clipboard-list"></i>
+          Today's Attendance History
+        </h2>
+        <a href="/start" class="btn-dashboard btn-success-dashboard">
+          <i class="fas fa-camera"></i> Start Attendance
+        </a>
+      </div>
+      <div class="empty-state">
+        <i class="fas fa-calendar-times"></i>
+        <h3>No Attendance Records Yet</h3>
+        <p>Start the face recognition session to begin recording today's attendance.</p>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script>
+    // Update current time
+    function updateTime() {
+      const now = new Date();
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      };
+      const timeString = now.toLocaleString('en-US', options);
+      document.getElementById('current-time').textContent = timeString;
+    }
+    
+    // Update time immediately and then every second
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Filter functionality
+    function filterTable() {
+      const userFilter = document.getElementById('user-filter').value.toLowerCase();
+      const dateFilter = document.getElementById('date-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+      
+      const table = document.getElementById('attendance-table');
+      const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+      let visibleCount = 0;
+      
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const userName = row.getAttribute('data-user').toLowerCase();
+        const rowDate = row.getAttribute('data-date');
+        const rowStatus = row.getAttribute('data-status');
+        
+        let showRow = true;
+        
+        // Filter by user
+        if (userFilter && !userName.includes(userFilter)) {
+          showRow = false;
+        }
+        
+        // Filter by date
+        if (dateFilter && rowDate !== dateFilter) {
+          showRow = false;
+        }
+        
+        // Filter by status
+        if (statusFilter && rowStatus !== statusFilter) {
+          showRow = false;
+        }
+        
+        if (showRow) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+      
+      // Update filter summary
+      const summary = document.getElementById('filter-summary');
+      const filteredCount = document.getElementById('filtered-count');
+      const totalCount = document.getElementById('total-count');
+      
+      if (userFilter || dateFilter || statusFilter) {
+        summary.style.display = 'block';
+        filteredCount.textContent = visibleCount;
+      } else {
+        summary.style.display = 'none';
+      }
+    }
+    
+    // Reset filters
+    function resetFilters() {
+      document.getElementById('user-filter').value = '';
+      document.getElementById('date-filter').value = '{{ datetoday2 }}';
+      document.getElementById('status-filter').value = '';
+      
+      const table = document.getElementById('attendance-table');
+      const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+      
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].style.display = '';
+      }
+      
+      document.getElementById('filter-summary').style.display = 'none';
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      filterTable();
+    });
+  </script>
+</body>
+</html>

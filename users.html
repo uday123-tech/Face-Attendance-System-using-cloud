@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management - Face Attendance System</title>
+  <meta name="description" content="Manage registered users and view user statistics">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-body">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <!-- Current Time Display -->
+  <div class="timer-display">
+    <i class="fas fa-clock"></i>
+    <span id="current-time">Loading...</span>
+  </div>
+
+  <div class="container">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-navbar">
+      <div class="dashboard-nav-content">
+        <div class="dashboard-brand" style="margin-right: 2rem;">
+          <a href="/">
+            <i class="fas fa-eye"></i>
+            face<span style="color: var(--teal);">::</span>attend
+          </a>
+        </div>
+        <button class="mobile-menu-toggle" aria-label="Toggle navigation menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="dashboard-nav-links" id="navLinks">
+          <a href="/admin">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+          </a>
+          <a href="/analytics">
+            <i class="fas fa-chart-line"></i> Analytics
+          </a>
+          <a href="/history">
+            <i class="fas fa-history"></i> History
+          </a>
+          <a href="/users" class="active">
+            <i class="fas fa-users-cog"></i> Users
+          </a>
+          <a href="/">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="badge"><i class="fas fa-users-cog"></i> USER MANAGEMENT</span>
+        <h1>Manage <strong>Registered Users</strong></h1>
+        <p><i class="fas fa-users" style="color: var(--teal);"></i> View user statistics, manage user database, and maintain user profiles.</p>
+        <div class="hero-buttons">
+          <a href="/admin" class="btn-outline"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+        </div>
+        <div style="margin-top: 32px; display: flex; gap: 32px; flex-wrap: wrap;">
+          <span><i class="fas fa-users" style="color: var(--teal);"></i> <strong>{{ total_users }}</strong> Total Users</span>
+          <span><i class="fas fa-calendar-day" style="color: var(--teal);"></i> <strong>{{ datetoday2 }}</strong> Current Date</span>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div style="text-align: center; padding: 40px;">
+          <i class="fas fa-users-cog" style="font-size: 8rem; color: var(--brand); opacity: 0.8;"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- User List with Attendance -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-users"></i>
+          User List with Attendance
+        </h2>
+      </div>
+
+      {% if l > 0 %}
+      <div class="attendance-table">
+        <table>
+          <thead>
+            <tr>
+              <th>S No</th>
+              <th>Name</th>
+              <th>ID</th>
+              <th>Overall Status</th>
+              <th>Attendance %</th>
+              <th>Performance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in range(l) %}
+            <tr>
+              <td>{{ i+1 }}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fas fa-user-circle" style="color: var(--brand); font-size: 1.2rem;"></i>
+                  <span>{{ names[i] }}</span>
+                </div>
+              </td>
+              <td>{{ rolls[i] }}</td>
+              <td>
+                {% set attendance_pct = user_attendance[names[i]].attendance_percentage if names[i] in user_attendance else 85 %}
+                {% if attendance_pct >= 90 %}
+                  <span style="background: var(--emerald); color: white; padding: 4px 8px; border-radius: var(--r-xs); font-size: 0.8rem; font-weight: 600;">EXCELLENT</span>
+                {% elif attendance_pct >= 75 %}
+                  <span style="background: var(--amber); color: white; padding: 4px 8px; border-radius: var(--r-xs); font-size: 0.8rem; font-weight: 600;">GOOD</span>
+                {% else %}
+                  <span style="background: var(--red); color: white; padding: 4px 8px; border-radius: var(--r-xs); font-size: 0.8rem; font-weight: 600;">NEEDS IMPROVEMENT</span>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="width: 100px; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                    <div style="width: {{ user_attendance[names[i]].attendance_percentage if names[i] in user_attendance else 85 }}%; height: 100%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                  </div>
+                  <span style="font-weight: 600; color: var(--ink);">{{ user_attendance[names[i]].attendance_percentage if names[i] in user_attendance else 85 }}%</span>
+                </div>
+              </td>
+              <td>
+                {% set attendance_pct = user_attendance[names[i]].attendance_percentage if names[i] in user_attendance else 85 %}
+                {% if attendance_pct >= 90 %}
+                  <span style="color: var(--emerald);">⭐ Excellent</span>
+                {% elif attendance_pct >= 75 %}
+                  <span style="color: var(--amber);">📈 Good</span>
+                {% else %}
+                  <span style="color: var(--red);">⚠️ Needs Improvement</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>No Users Found</h3>
+        <p>No users have been registered yet. Start by adding new users to the system.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- User Statistics -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-chart-bar"></i>
+          User Statistics Overview
+        </h2>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+        <div class="dashboard-section" style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd;">
+          <h3 style="color: #0369a1; margin-bottom: 16px;">
+            <i class="fas fa-users"></i> Total Users
+          </h3>
+          <div style="font-size: 2.5rem; font-weight: 900; color: #0369a1; text-align: center;">
+            {{ total_users }}
+          </div>
+          <p style="color: #0369a1; text-align: center; margin-top: 8px;">
+            Registered in system
+          </p>
+        </div>
+        <div class="dashboard-section" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0;">
+          <h3 style="color: #16a34a; margin-bottom: 16px;">
+            <i class="fas fa-user-check"></i> Present Today
+          </h3>
+          <div style="font-size: 2.5rem; font-weight: 900; color: #16a34a; text-align: center;">
+            {{ l }}
+          </div>
+          <p style="color: #16a34a; text-align: center; margin-top: 8px;">
+            Users present today
+          </p>
+        </div>
+        <div class="dashboard-section" style="background: linear-gradient(135deg, #fef3c7, #fed7aa); border: 1px solid #fde68a;">
+          <h3 style="color: #d97706; margin-bottom: 16px;">
+            <i class="fas fa-chart-line"></i> Avg Attendance
+          </h3>
+          <div style="font-size: 2.5rem; font-weight: 900; color: #d97706; text-align: center;">
+            {{ ((l / total_users) * 100) | round(1) if total_users > 0 else 0 }}%
+          </div>
+          <p style="color: #d97706; text-align: center; margin-top: 8px;">
+            Average attendance rate
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+  <script>
+    // Update current time
+    function updateTime() {
+      const now = new Date();
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      };
+      const timeString = now.toLocaleString('en-US', options);
+      document.getElementById('current-time').textContent = timeString;
+    }
+    
+    // Update time immediately and then every second
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
+</body>
+</html>
